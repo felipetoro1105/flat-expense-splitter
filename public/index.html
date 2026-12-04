@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flat kitty</title>
+
+  <!--
+    Google Fonts: Bricolage Grotesque (headings, 700) + Public Sans (body, 400/600).
+    Both have system fallbacks in style.css.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Public+Sans:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <span class="site-name">Flat kitty</span>
+        <span class="site-sub">Shared expenses for our flat</span>
+      </div>
+      <!-- Updated dynamically by app.js -->
+      <span class="header-count" id="flatmate-count" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <!-- ── Settle-up band ──────────────────────────────────────────────────── -->
+  <!--
+    Full-width dark band. Contains the settlement list.
+    Background --ink, text #F3F5F2.
+    Lines fade in whenever the data changes (200ms; respects prefers-reduced-motion).
+  -->
+  <section class="settle-band" aria-label="Who needs to pay whom">
+    <div class="settle-inner">
+      <p class="settle-heading">To settle up</p>
+
+      <!-- Settlement lines rendered by app.js -->
+      <ul class="settle-list" id="settle-list" aria-live="polite"></ul>
+
+      <!-- Summary count or empty state, also rendered by app.js -->
+      <p class="settle-summary" id="settle-summary"></p>
+    </div>
+  </section>
+
+  <!-- ── Main two-column body ────────────────────────────────────────────── -->
+  <main class="main-grid">
+
+    <!-- LEFT column: Balances + Expenses -->
+    <div class="col col-left">
+
+      <!-- Balances -->
+      <section aria-labelledby="balances-heading">
+        <h2 class="section-heading" id="balances-heading">Balances</h2>
+        <ul class="balance-rows" id="balance-rows" aria-live="polite">
+          <!-- Rows rendered by app.js -->
+        </ul>
+        <p class="empty-state" id="balance-empty" hidden>No expenses yet.</p>
+      </section>
+
+      <!-- Expenses ledger -->
+      <section aria-labelledby="expenses-heading">
+        <h2 class="section-heading" id="expenses-heading">Expenses</h2>
+        <ul class="ledger" id="expense-ledger" aria-live="polite">
+          <!-- Rows rendered by app.js -->
+        </ul>
+        <p class="empty-state" id="expense-empty" hidden>
+          No expenses yet. Add the first one on the right.
+        </p>
+      </section>
+
+    </div><!-- /col-left -->
+
+    <!-- RIGHT column: Add expense + Flatmates -->
+    <div class="col col-right">
+
+      <!-- Add an expense panel -->
+      <section class="add-panel" aria-labelledby="add-expense-heading">
+        <h2 class="section-heading" id="add-expense-heading">Add an expense</h2>
+
+        <form id="form-expense" novalidate>
+
+          <!-- What was it for? -->
+          <div class="field">
+            <label for="input-description">What was it for?</label>
+            <input
+              id="input-description"
+              type="text"
+              placeholder="Pizza, cleaning stuff, internet"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <!-- Amount with € prefix -->
+          <div class="field">
+            <label for="input-amount">Amount</label>
+            <div class="amount-wrap">
+              <span class="amount-prefix" aria-hidden="true">€</span>
+              <input
+                id="input-amount"
+                type="text"
+                inputmode="decimal"
+                placeholder="0.00"
+                autocomplete="off"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Who paid? — fieldset with legend (screen readers announce group name) -->
+          <fieldset class="field">
+            <legend class="field-label-block">Who paid?</legend>
+            <div class="chip-group" id="paid-by-chips">
+              <!-- Chips rendered by app.js -->
+              <p class="empty-state chip-empty">Add flatmates first.</p>
+            </div>
+          </fieldset>
+
+          <!-- Split between — fieldset with legend -->
+          <fieldset class="field">
+            <legend class="field-label-block">Split between</legend>
+            <div class="chip-group" id="split-chips">
+              <!-- Chips rendered by app.js -->
+            </div>
+            <!-- Live split hint, e.g. "Split 3 ways: €10.17 each" -->
+            <p class="split-hint" id="split-hint" aria-live="polite"></p>
+          </fieldset>
+
+          <!-- Submit -->
+          <button type="submit" class="btn-primary">Add expense</button>
+
+          <!-- Inline error (shown in --owes colour) -->
+          <p class="form-error" id="error-expense" role="alert" hidden></p>
+
+        </form>
+
+        <!-- Success message (aria-live, disappears after 3 s) -->
+        <p class="form-success" id="success-expense" aria-live="polite" hidden></p>
+
+      </section>
+
+      <!-- Flatmates panel -->
+      <section class="flatmates-panel" aria-labelledby="flatmates-heading">
+        <h2 class="section-heading" id="flatmates-heading">Flatmates</h2>
+
+        <!-- Existing flatmate chips rendered by app.js -->
+        <div class="chip-group flatmate-chips" id="flatmate-chip-list" aria-label="Current flatmates">
+          <p class="empty-state" id="flatmate-chip-empty">No flatmates yet.</p>
+        </div>
+
+        <!-- Add flatmate form -->
+        <form id="form-flatmate" class="flatmate-form" novalidate>
+          <input
+            id="input-flatmate-name"
+            type="text"
+            placeholder="Name"
+            autocomplete="off"
+            required
+            aria-label="New flatmate name"
+          />
+          <button type="submit" class="btn-outline">Add flatmate</button>
+        </form>
+
+        <p class="form-error" id="error-flatmate" role="alert" hidden></p>
+
+      </section>
+
+    </div><!-- /col-right -->
+
+  </main><!-- /main-grid -->
+
+  <script src="app.js"></script>
+
+</body>
+</html>

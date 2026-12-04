@@ -1,0 +1,702 @@
+/*
+ * style.css — Flat kitty design system
+ *
+ * Fonts: Bricolage Grotesque 700 (headings), Public Sans 400/600 (body).
+ * Both are loaded via Google Fonts in index.html; system fallbacks below.
+ *
+ * Colours defined as CSS custom properties so they can be referenced everywhere.
+ * Person colours (badge tints/borders) are applied via inline style from app.js.
+ */
+
+/* ── Design tokens ────────────────────────────────────────────────────────── */
+:root {
+  /* Page palette */
+  --page:       #F3F5F2;
+  --ink:        #1F3330;
+  --muted:      #5E6B68;
+  --rule:       #D5DBD6;
+  --panel:      #FFFFFF;
+  --owed:       #2F6FB2;   /* is owed — blue */
+  --owes:       #A8520F;   /* owes — orange */
+  --owed-tint:  #DCE8F4;
+  --owes-tint:  #F5E3D3;
+
+  /* Typography */
+  --font-heading: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-body:    'Public Sans', system-ui, -apple-system, sans-serif;
+
+  /* Scale */
+  --text-meta:    14px;
+  --text-body:    16px;
+  --text-lead:    20px;
+  --text-section: 28px;
+  --text-settle:  48px;
+
+  /* Layout */
+  --max-width:    1120px;
+  --side-pad:     24px;
+}
+
+/* ── Reset ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+html { font-size: var(--text-body); }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  background: var(--page);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Focus ring (accessible, visible everywhere) ──────────────────────────── */
+:focus-visible {
+  outline: 3px solid var(--owed);
+  outline-offset: 2px;
+}
+
+/* ── Headings ─────────────────────────────────────────────────────────────── */
+.section-heading {
+  font-family: var(--font-heading);
+  font-size: var(--text-section);
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+
+/* ── Empty-state text ─────────────────────────────────────────────────────── */
+.empty-state {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ── Shared form-error ────────────────────────────────────────────────────── */
+.form-error {
+  font-size: var(--text-meta);
+  color: var(--owes);
+  margin-top: 8px;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+.site-header {
+  border-bottom: 1px solid var(--rule);
+  background: var(--page);
+}
+
+.header-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 20px var(--side-pad);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.site-name {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.site-sub {
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+.header-count {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ── Settle-up band ───────────────────────────────────────────────────────── */
+.settle-band {
+  background: var(--ink);
+  color: #F3F5F2;
+  padding: 56px 0;
+}
+
+.settle-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--side-pad);
+}
+
+.settle-heading {
+  font-family: var(--font-body);
+  font-size: var(--text-lead);
+  font-weight: 400;
+  color: #BFD0CB;
+  margin-bottom: 20px;
+}
+
+/* Each settlement line: badge + text + dotted gap + amount */
+.settle-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.settle-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  font-family: var(--font-heading);
+  font-size: var(--text-settle);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #F3F5F2;
+  /* Fade-in animation (defined below, respects prefers-reduced-motion) */
+  animation: settle-fadein 200ms ease both;
+}
+
+/* Wrapper that keeps a badge + name together on one line (no wrap between them) */
+.settle-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+@keyframes settle-fadein {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settle-line { animation: none; }
+}
+
+/* Person name inside settle-up line — same font/size as the line */
+.settle-name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: #F3F5F2;
+  white-space: nowrap;
+}
+
+/* "pays" word — Public Sans 400, muted green, ~0.6× the line size */
+.settle-pays {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(var(--text-settle) * 0.6); /* ~29px at desktop */
+  color: #BFD0CB;
+  white-space: nowrap;
+}
+
+/* Dot leader between the second name and the amount */
+.settle-dots {
+  flex: 1;
+  border-bottom: 2px dotted #3A5250;
+  margin: 0 12px;
+  align-self: flex-end;
+  margin-bottom: 10px;
+  min-width: 24px;
+}
+
+.settle-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Under 720px: 28px line, amount on its own line, no dot leader, 20px gap between payments */
+@media (max-width: 720px) {
+  .settle-list {
+    gap: 20px;            /* more breathing room between payments on mobile */
+  }
+  .settle-line {
+    font-size: 28px;
+    flex-wrap: wrap;      /* allow amount to drop to its own line */
+    align-items: center;
+    gap: 8px;
+  }
+  .settle-pays {
+    font-size: calc(28px * 0.6); /* ~17px */
+  }
+  .settle-dots {
+    display: none;        /* hide dotted leader on mobile */
+  }
+  .settle-amount {
+    flex-basis: 100%;     /* force amount onto its own line */
+    padding-left: 0;
+  }
+}
+
+.settle-summary {
+  font-size: var(--text-meta);
+  color: #BFD0CB;
+}
+
+/* ── Main two-column grid ─────────────────────────────────────────────────── */
+.main-grid {
+  max-width: var(--max-width);
+  margin: 48px auto;
+  padding: 0 var(--side-pad);
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 56px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  /* Mobile order: add expense, balances, expenses, flatmates */
+  .col-right  { order: -1; }
+}
+
+/* Each column stacks its sections vertically */
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+@media (max-width: 900px) {
+  .col { gap: 40px; }
+}
+
+/* ── Badge ────────────────────────────────────────────────────────────────── */
+/*
+ * .badge — 32px circle (default). Used as inline 24px in settle-up lines.
+ * Person tint background + 2px border in person colour are set via inline style.
+ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid currentColor;   /* overridden by inline style */
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  flex-shrink: 0;
+  /* Background set via inline style in app.js */
+  background: var(--page);          /* fallback */
+}
+
+/* Larger badge variant used inside settle-up sentences (40px desktop, 28px mobile) */
+.badge-settle {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+@media (max-width: 720px) {
+  .badge-settle {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+}
+
+/* ── Balance rows ─────────────────────────────────────────────────────────── */
+.balance-rows {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.balance-row {
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Left cell: badge + name */
+.balance-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.balance-name {
+  font-size: var(--text-body);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Centre cell: bar track */
+.balance-track {
+  position: relative;
+  height: 10px;
+  /* 1px centre line representing zero */
+  background: linear-gradient(
+    to bottom,
+    transparent calc(50% - 0.5px),
+    var(--rule) calc(50% - 0.5px),
+    var(--rule) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+
+/* The coloured bar; width and direction set via inline style in app.js */
+.balance-bar {
+  position: absolute;
+  top: 0;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.balance-bar.bar-owes {
+  background: var(--owes);
+  right: 50%;   /* extends left from centre */
+}
+
+.balance-bar.bar-owed {
+  background: var(--owed);
+  left: 50%;    /* extends right from centre */
+}
+
+/* Right cell: amount label */
+.balance-label {
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.balance-label.is-owed  { color: var(--owed); font-weight: 600; }
+.balance-label.is-owes  { color: var(--owes); font-weight: 600; }
+.balance-label.is-even  { color: var(--muted); }
+
+@media (max-width: 540px) {
+  .balance-row { grid-template-columns: 120px 1fr auto; }
+}
+
+/* ── Expenses ledger ──────────────────────────────────────────────────────── */
+.ledger {
+  list-style: none;
+}
+
+.ledger-row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+  position: relative;
+}
+
+.ledger-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Date column */
+.ledger-date {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  padding-top: 2px; /* align with the first line of description */
+}
+
+/* Description + meta */
+.ledger-info {}
+
+.ledger-desc {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ledger-meta {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Right column: amount + delete */
+.ledger-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.ledger-amount {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* "Delete" text button — tap area is 44×44px minimum (WCAG 2.5.5).
+   margin-right:-10px pulls the text flush with the amount above it. */
+.btn-delete-text {
+  background: none;
+  border: none;
+  padding: 15px 10px; /* top+bottom 15px × 2 = 30px + ~14px line-height ≈ 44px */
+  min-width: 44px;
+  margin-right: -10px;  /* align "Delete" text with the amount above */
+  font-family: var(--font-body);
+  font-size: var(--text-meta);
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  line-height: 1;
+}
+
+.btn-delete-text:hover { color: var(--owes); }
+
+@media (max-width: 540px) {
+  .ledger-row { grid-template-columns: 48px 1fr auto; }
+}
+
+/* ── Add an expense panel ─────────────────────────────────────────────────── */
+.add-panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+/* ── Fields ───────────────────────────────────────────────────────────────── */
+
+/* The form itself provides the 20px gap between fields — no margins on .field */
+#form-expense {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* fieldset reset — remove browser default border/padding so it looks like a div */
+fieldset.field {
+  border: none;
+  padding: 0;
+  min-width: 0; /* prevent fieldset from overflowing its container */
+}
+
+/* Direct label/legend children of .field — not chip <label>s inside chip-group */
+.field > label,
+.field > legend,
+.field-label-block {
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--muted);
+  /* legend is inline by default; force block so it stacks above chip-group */
+  display: block;
+}
+
+/* Text / decimal inputs */
+input[type="text"],
+input[type="number"] {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  color: var(--ink);
+  background: var(--panel);
+  width: 100%;
+  transition: border-color 0.15s;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus {
+  /* Keep the 3px --owed focus ring (consistent with :focus-visible on all elements)
+     AND darken the border so the field's own edge also signals focus. */
+  outline: 3px solid var(--owed);
+  outline-offset: 2px;
+  border-color: var(--ink);
+}
+
+/* Amount input with € prefix */
+.amount-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.amount-prefix {
+  position: absolute;
+  left: 12px;
+  font-size: var(--text-body);
+  color: var(--muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+.amount-wrap input {
+  padding-left: 28px; /* make room for the € prefix */
+}
+
+/* ── Chip groups (radio + checkbox) ───────────────────────────────────────── */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/*
+ * A chip is a <label> wrapping a hidden <input> + badge + name text.
+ * When the input is checked, the chip gains .chip-checked styles.
+ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 5px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;   /* pill */
+  cursor: pointer;
+  font-size: var(--text-meta);
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--page);
+  transition: border-color 0.1s, background 0.1s;
+  user-select: none;
+}
+
+.chip:hover { border-color: var(--muted); }
+
+/* Visually hide the actual input but keep it accessible */
+.chip input {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+
+/* When selected: border uses the person colour (set via inline style from app.js),
+   background becomes the person tint (also inline style). */
+.chip.chip-checked {
+  font-weight: 600;
+  /* border-color and background are overridden by inline style in app.js */
+  border-color: var(--ink);
+}
+
+/* Focus ring forwarded to the visible chip (chip is focused when its input is) */
+.chip:has(input:focus-visible) {
+  outline: 3px solid var(--owed);
+  outline-offset: 2px;
+}
+
+/* ── Split hint ───────────────────────────────────────────────────────────── */
+.split-hint {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  min-height: 1.4em; /* prevent layout jump when text appears/disappears */
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+
+/* Primary: full-width, --ink background, 48px tall */
+.btn-primary {
+  display: block;
+  width: 100%;
+  height: 48px;
+  background: var(--ink);
+  color: #F3F5F2;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 24px;
+  transition: opacity 0.15s;
+}
+
+.btn-primary:hover  { opacity: 0.88; }
+.btn-primary:active { opacity: 0.75; }
+
+/* Outline: for "Add flatmate" */
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+  background: none;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.btn-outline:hover  { background: var(--rule); }
+.btn-outline:active { background: var(--muted); color: #fff; }
+
+/* ── Success message ──────────────────────────────────────────────────────── */
+.form-success {
+  font-size: var(--text-meta);
+  color: var(--owed);
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+/* ── Flatmates panel ──────────────────────────────────────────────────────── */
+.flatmates-panel {}
+
+.flatmate-chips {
+  margin-bottom: 16px;
+}
+
+/* Inline form: input + button side by side */
+.flatmate-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.flatmate-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Responsive tweaks ────────────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .settle-band { padding: 40px 0; }
+  .main-grid   { margin: 32px auto; }
+}
+
+@media (max-width: 360px) {
+  :root { --side-pad: 16px; }
+  .settle-line { font-size: 26px; }
+}
